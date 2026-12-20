@@ -1,0 +1,272 @@
+<div class="min-h-screen flex flex-col bg-white">
+  <!-- Top Dark Utility Bar -->
+  <div class="bg-gray-900 text-gray-400">
+    <div class="container-etutor flex items-center justify-between h-11 text-sm">
+      <nav aria-label="Top navigation" class="flex items-center gap-6 h-full">
+        <a
+          routerLink="/"
+          routerLinkActive="text-white border-t-2 border-primary-500"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="h-full inline-flex items-center border-t-2 border-transparent hover:text-white transition-colors"
+        >
+          Home
+        </a>
+        <a
+          routerLink="/courses"
+          routerLinkActive="text-white border-t-2 border-primary-500"
+          class="h-full inline-flex items-center border-t-2 border-transparent hover:text-white transition-colors"
+        >
+          Courses
+        </a>
+      </nav>
+
+      <div class="hidden sm:flex items-center gap-4 text-xs text-gray-400">
+        <span>USD</span>
+        <span class="h-3 w-px bg-gray-700" aria-hidden="true"></span>
+        <span>English</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="bg-white border-b border-gray-100 sticky top-0 z-30">
+    <div class="container-etutor flex items-center justify-between gap-4 h-20">
+      <div class="flex items-center gap-6 flex-1 min-w-0">
+        <app-brand-logo />
+
+        <!-- Desktop Search Form -->
+        <form
+          (submit)="onSearchSubmit($event)"
+          class="hidden md:flex items-center flex-1 max-w-md border border-gray-100 bg-white focus-within:border-primary-500 transition-colors"
+          role="search"
+        >
+          <span class="pl-3.5 text-gray-500 shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+            placeholder="What do you want learn..."
+            aria-label="Search courses"
+            class="w-full py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 bg-transparent focus:outline-none"
+          />
+        </form>
+      </div>
+
+      <!-- Desktop Auth Actions -->
+      <div class="hidden md:flex items-center gap-3 shrink-0">
+        @if (authService.isAuthenticated()) {
+          <div class="flex items-center gap-3 pr-2 border-r border-gray-100">
+            <div
+              class="w-9 h-9 rounded-full bg-primary-100 text-primary-600 text-xs font-semibold flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              {{ userInitials() }}
+            </div>
+            <span class="text-sm font-medium text-gray-900 max-w-[10rem] truncate">
+              {{ userFullName() }}
+            </span>
+          </div>
+          <button
+            type="button"
+            (click)="onLogout()"
+            class="px-5 py-2.5 text-sm font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            Log Out
+          </button>
+        } @else {
+          <a
+            routerLink="/auth/signup"
+            class="px-5 py-2.5 text-sm font-semibold bg-primary-100 text-primary-500 hover:bg-primary-200 transition-colors"
+          >
+            Create Account
+          </a>
+          <a
+            routerLink="/auth/login"
+            class="px-5 py-2.5 text-sm font-semibold bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+          >
+            Sign In
+          </a>
+        }
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        class="md:hidden p-2 text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-colors cursor-pointer"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-label="Toggle navigation menu"
+      >
+        @if (mobileMenuOpen()) {
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        } @else {
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        }
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    @if (mobileMenuOpen()) {
+      <div class="md:hidden border-t border-gray-100 bg-white">
+        <div class="container-etutor py-4 space-y-4">
+          <form
+            (submit)="onSearchSubmit($event)"
+            class="flex items-center border border-gray-100 bg-white focus-within:border-primary-500 transition-colors"
+            role="search"
+          >
+            <span class="pl-3.5 text-gray-500 shrink-0" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              type="search"
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+              placeholder="What do you want learn..."
+              aria-label="Search courses"
+              class="w-full py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 bg-transparent focus:outline-none"
+            />
+          </form>
+
+          <nav aria-label="Mobile navigation" class="flex flex-col space-y-1">
+            <a
+              routerLink="/"
+              (click)="closeMobileMenu()"
+              routerLinkActive="bg-primary-100 text-primary-500"
+              [routerLinkActiveOptions]="{ exact: true }"
+              class="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Home
+            </a>
+            <a
+              routerLink="/courses"
+              (click)="closeMobileMenu()"
+              routerLinkActive="bg-primary-100 text-primary-500"
+              class="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Courses
+            </a>
+          </nav>
+
+          <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">
+            @if (authService.isAuthenticated()) {
+              <div class="flex items-center gap-3 px-1 pb-2">
+                <div
+                  class="w-9 h-9 rounded-full bg-primary-100 text-primary-600 text-xs font-semibold flex items-center justify-center shrink-0"
+                  aria-hidden="true"
+                >
+                  {{ userInitials() }}
+                </div>
+                <span class="text-sm font-medium text-gray-900 truncate">
+                  {{ userFullName() }}
+                </span>
+              </div>
+              <button
+                type="button"
+                (click)="onLogout()"
+                class="w-full py-2.5 text-sm font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                Log Out
+              </button>
+            } @else {
+              <a
+                routerLink="/auth/signup"
+                (click)="closeMobileMenu()"
+                class="w-full text-center py-2.5 text-sm font-semibold bg-primary-100 text-primary-500 hover:bg-primary-200 transition-colors"
+              >
+                Create Account
+              </a>
+              <a
+                routerLink="/auth/login"
+                (click)="closeMobileMenu()"
+                class="w-full text-center py-2.5 text-sm font-semibold bg-primary-500 text-white hover:bg-primary-600 transition-colors"
+              >
+                Sign In
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </header>
+
+  <!-- Active Page Content -->
+  <main class="flex-1">
+    <router-outlet />
+  </main>
+
+  <!-- Dark E-Tutor Footer -->
+  <footer class="bg-gray-900 text-gray-400">
+    <div class="container-etutor py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Brand Column -->
+      <div class="lg:col-span-2 max-w-sm">
+        <app-brand-logo theme="dark" />
+        <p class="mt-4 text-sm leading-relaxed text-gray-500">
+          Learn practical development, design, business, and software skills from expert instructors anytime, anywhere.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-white mb-4">
+          Quick Links
+        </h3>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a routerLink="/" class="hover:text-white transition-colors">Home</a>
+          </li>
+          <li>
+            <a routerLink="/courses" class="hover:text-white transition-colors">Courses</a>
+          </li>
+          <li>
+            <a routerLink="/auth/login" class="hover:text-white transition-colors">Sign In</a>
+          </li>
+          <li>
+            <a routerLink="/auth/signup" class="hover:text-white transition-colors">Create Account</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Top Categories -->
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-white mb-4">
+          Top Categories
+        </h3>
+        <ul class="space-y-2.5 text-sm">
+          @for (cat of footerCategories; track cat.slug) {
+            <li>
+              <a
+                [routerLink]="['/courses']"
+                [queryParams]="{ category: cat.slug }"
+                class="hover:text-white transition-colors"
+              >
+                {{ cat.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-800">
+      <div class="container-etutor py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+        <p>&copy; {{ currentYear }} E-tutor. All rights reserved.</p>
+        <p>Courses Portal &middot; Built with Angular &amp; Tailwind CSS</p>
+      </div>
+    </div>
+  </footer>
+</div>

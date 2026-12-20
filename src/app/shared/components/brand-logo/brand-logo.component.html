@@ -1,0 +1,41 @@
+<a
+  routerLink="/"
+  class="inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-sm"
+  aria-label="E-tutor Home"
+>
+  <svg
+    class="w-9 h-9 text-primary-500 shrink-0"
+    viewBox="0 0 40 40"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M20 7.5L3.33334 15L20 22.5L36.6667 15L20 7.5Z"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M10 18.2V26.5C10 26.5 14 30.5 20 30.5C26 30.5 30 26.5 30 26.5V18.2"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M36.6667 15V25"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span
+    class="text-2xl font-bold tracking-tight leading-none"
+    [class]="theme() === 'dark' ? 'text-white' : 'text-gray-900'"
+  >
+    E-tutor
+  </span>
+</a>

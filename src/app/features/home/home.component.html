@@ -1,0 +1,54 @@
+<section class="bg-gray-50 border-b border-gray-100 py-14">
+  <div class="container-etutor flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="max-w-xl">
+      <span class="inline-block bg-primary-100 text-primary-500 text-xs font-semibold uppercase tracking-wide px-3 py-1 mb-4">
+        Step 3 Ready
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-3">
+        Layouts &amp; Shared Components
+      </h1>
+      <p class="text-gray-600 text-sm sm:text-base">
+        MainLayout, AuthLayout, CategoryCard, CourseCard, and lazy-loaded routing are live. Full Homepage sections come in Step 5.
+      </p>
+    </div>
+
+    <a
+      routerLink="/courses"
+      class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors shrink-0"
+    >
+      Browse Courses
+    </a>
+  </div>
+</section>
+
+<section class="container-etutor py-12 space-y-12">
+  <div>
+    <h2 class="text-xl font-semibold text-gray-900 mb-5">
+      Top Categories Preview
+    </h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (category of categories(); track category.id) {
+        <app-category-card [category]="category" />
+      }
+    </div>
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between gap-4 mb-5">
+      <h2 class="text-xl font-semibold text-gray-900">
+        Best Selling Courses Preview
+      </h2>
+      <a
+        routerLink="/courses"
+        class="text-sm font-semibold text-primary-500 hover:text-primary-600 transition-colors"
+      >
+        View All &rarr;
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      @for (course of courses(); track course.id) {
+        <app-course-card [course]="course" />
+      }
+    </div>
+  </div>
+</section>
