@@ -1,54 +1,165 @@
-<section class="bg-gray-50 border-b border-gray-100 py-14">
-  <div class="container-etutor flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-    <div class="max-w-xl">
-      <span class="inline-block bg-primary-100 text-primary-500 text-xs font-semibold uppercase tracking-wide px-3 py-1 mb-4">
-        Step 3 Ready
-      </span>
-      <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight mb-3">
-        Layouts &amp; Shared Components
+<!-- Hero Section -->
+<section class="bg-gradient-to-b from-gray-50 to-white border-b border-gray-100">
+  <div class="container-etutor py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <div class="lg:col-span-6 space-y-6">
+      <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-bold text-gray-900 leading-[1.12] tracking-tight">
+        Learn with expert anytime anywhere
       </h1>
-      <p class="text-gray-600 text-sm sm:text-base">
-        MainLayout, AuthLayout, CategoryCard, CourseCard, and lazy-loaded routing are live. Full Homepage sections come in Step 5.
+      <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+        Our mission is to help people to find the best course online and learn with expert anytime, anywhere.
       </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        @if (!isAuthenticated()) {
+          <a
+            routerLink="/auth/signup"
+            class="inline-flex items-center justify-center px-7 py-3.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors"
+          >
+            Create Account
+          </a>
+          <a
+            routerLink="/courses"
+            class="inline-flex items-center justify-center px-7 py-3.5 bg-white border border-gray-200 hover:border-primary-500 hover:text-primary-500 text-gray-900 text-sm font-semibold transition-colors"
+          >
+            Browse Courses
+          </a>
+        } @else {
+          <a
+            routerLink="/courses"
+            class="inline-flex items-center justify-center px-7 py-3.5 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors"
+          >
+            Browse Courses
+          </a>
+        }
+      </div>
     </div>
 
-    <a
-      routerLink="/courses"
-      class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold transition-colors shrink-0"
-    >
-      Browse Courses
-    </a>
+    <div class="lg:col-span-6">
+      <div class="relative aspect-[4/3] overflow-hidden bg-gray-100 shadow-lg">
+        <img
+          src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
+          alt="Students collaborating on laptops while learning online"
+          fetchpriority="high"
+          class="w-full h-full object-cover"
+        />
+
+        <!-- Floating Stats Badge -->
+        <div
+          class="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-xs border border-gray-100 shadow-md px-5 py-3.5 flex items-center gap-5"
+        >
+          <div>
+            <p class="text-lg font-bold text-gray-900 leading-tight">67.1k+</p>
+            <p class="text-xs text-gray-500">Students</p>
+          </div>
+          <div class="h-8 w-px bg-gray-100" aria-hidden="true"></div>
+          <div class="flex items-center gap-1.5">
+            <svg
+              class="w-5 h-5 text-warning-500 shrink-0"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
+              />
+            </svg>
+            <div>
+              <p class="text-lg font-bold text-gray-900 leading-tight">4.9</p>
+              <p class="text-xs text-gray-500">Rating</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="container-etutor py-12 space-y-12">
-  <div>
-    <h2 class="text-xl font-semibold text-gray-900 mb-5">
-      Top Categories Preview
+<!-- Browse Top Category Section -->
+<section class="py-16 lg:py-20 bg-white" data-testid="categories-section">
+  <div class="container-etutor">
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-10">
+      Browse top category
     </h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      @for (category of categories(); track category.id) {
-        <app-category-card [category]="category" />
-      }
-    </div>
-  </div>
 
-  <div>
-    <div class="flex items-center justify-between gap-4 mb-5">
-      <h2 class="text-xl font-semibold text-gray-900">
-        Best Selling Courses Preview
-      </h2>
+    @if (categories(); as categoryList) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        @for (category of categoryList; track category.id) {
+          <app-category-card [category]="category" />
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" aria-busy="true">
+        @for (item of skeletonCategories; track item) {
+          <div class="h-24 bg-gray-100 animate-pulse"></div>
+        }
+      </div>
+    }
+
+    <p class="mt-8 text-center text-sm text-gray-600">
+      We have more category &amp; subcategory.
       <a
         routerLink="/courses"
-        class="text-sm font-semibold text-primary-500 hover:text-primary-600 transition-colors"
+        class="inline-flex items-center gap-1 ml-1 font-semibold text-primary-500 hover:text-primary-600 transition-colors"
       >
-        View All &rarr;
+        <span>Browse All</span>
+        <span aria-hidden="true">&rarr;</span>
       </a>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      @for (course of courses(); track course.id) {
-        <app-course-card [course]="course" />
-      }
+    </p>
+  </div>
+</section>
+
+<!-- Best Selling Courses Section -->
+<section class="py-16 lg:py-20 bg-gray-50 border-y border-gray-100" data-testid="bestselling-section">
+  <div class="container-etutor">
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-10">
+      Best selling courses
+    </h2>
+
+    @if (bestsellingCourses(); as bestsellerList) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        @for (course of bestsellerList; track course.id) {
+          <app-course-card [course]="course" />
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true">
+        @for (item of skeletonBestsellers; track item) {
+          <div class="h-80 bg-white border border-gray-100 animate-pulse"></div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Recently Added Courses Section -->
+<section class="py-16 lg:py-20 bg-white" data-testid="recent-section">
+  <div class="container-etutor">
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-10">
+      Recently added courses
+    </h2>
+
+    @if (recentCourses(); as recentList) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        @for (course of recentList; track course.id) {
+          <app-course-card [course]="course" />
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-busy="true">
+        @for (item of skeletonRecent; track item) {
+          <div class="h-80 bg-gray-100 animate-pulse"></div>
+        }
+      </div>
+    }
+
+    <div class="mt-10 text-center">
+      <a
+        routerLink="/courses"
+        class="inline-flex items-center gap-2 px-7 py-3.5 bg-primary-100 hover:bg-primary-200 text-primary-500 text-sm font-semibold transition-colors"
+      >
+        <span>Browse All Courses</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
   </div>
 </section>
