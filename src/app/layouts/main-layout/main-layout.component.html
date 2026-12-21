@@ -247,7 +247,7 @@
           Top Categories
         </h3>
         <ul class="space-y-2.5 text-sm">
-          @for (cat of footerCategories; track cat.slug) {
+          @for (cat of footerCategories(); track cat.slug) {
             <li>
               <a
                 [routerLink]="['/courses']"

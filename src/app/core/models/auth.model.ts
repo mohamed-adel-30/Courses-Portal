@@ -18,6 +18,17 @@ export interface RegisterRequest {
   email: string;
   password: string;
   confirmPassword: string;
+  acceptTerms: boolean;
+}
+
+export interface ApiAuthResponseDto {
+  token: string;
+  expiration?: string;
+  userId: string;
+  userName: string;
+  email: string;
+  firstName: string;
+  lastName: string;
 }
 
 export interface AuthResponse {

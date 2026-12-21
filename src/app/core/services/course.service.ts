@@ -10,11 +10,88 @@ import {
 } from '../data/mock-courses.data';
 import {
   Category,
+  CategoryTheme,
   Course,
   CourseFilterParams,
+  CourseLevel,
+  CourseSortOption,
   PagedResult,
   Tool,
 } from '../models/course.model';
+
+interface ApiCategoryDto {
+  id: number;
+  name: string | null;
+  slug: string | null;
+  description: string | null;
+  iconName: string | null;
+  coursesCount: number;
+}
+
+interface ApiToolDto {
+  id: number;
+  name: string | null;
+  slug: string | null;
+}
+
+interface ApiCourseCardDto {
+  id: number;
+  title: string | null;
+  slug: string | null;
+  shortDescription: string | null;
+  instructorName: string | null;
+  imageUrl: string | null;
+  price: number;
+  rating: number;
+  salesCount: number;
+  level: CourseLevel;
+  createdAt: string;
+  categoryId: number;
+  categoryName: string | null;
+  categorySlug: string | null;
+  tools: ApiToolDto[] | null;
+}
+
+interface ApiPagedResultDto<T> {
+  items: T[] | null;
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const FALLBACK_THUMBNAIL =
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80';
+
+const THEME_PALETTE: readonly CategoryTheme[] = [
+  'indigo',
+  'orange',
+  'emerald',
+  'rose',
+  'sky',
+  'amber',
+];
+
+const SLUG_THEME_MAP: Record<string, CategoryTheme> = {
+  'web-development': 'indigo',
+  development: 'indigo',
+  'ui-ux-design': 'orange',
+  design: 'orange',
+  'backend-apis': 'rose',
+  'it-software': 'rose',
+  'fullstack-engineering': 'emerald',
+  business: 'emerald',
+  'cloud-devops': 'sky',
+  marketing: 'sky',
+  'finance-accounting': 'amber',
+};
+
+const SORT_PARAM_MAP: Record<CourseSortOption, string> = {
+  newest: 'newest',
+  'price-asc': 'price_asc',
+  'price-desc': 'price_desc',
+  'title-asc': 'title_asc',
+};
 
 @Injectable({ providedIn: 'root' })
 export class CourseService {
@@ -24,14 +101,18 @@ export class CourseService {
     if (environment.useMockData) {
       return of(MOCK_CATEGORIES).pipe(delay(120));
     }
-    return this.http.get<Category[]>(`${environment.apiUrl}/categories`);
+    return this.http
+      .get<ApiCategoryDto[]>(`${environment.apiUrl}/Categories`)
+      .pipe(map((list) => list.map((dto) => this.mapCategory(dto))));
   }
 
   getTools(): Observable<Tool[]> {
     if (environment.useMockData) {
       return of(MOCK_TOOLS).pipe(delay(120));
     }
-    return this.http.get<Tool[]>(`${environment.apiUrl}/tools`);
+    return this.http
+      .get<ApiToolDto[]>(`${environment.apiUrl}/Tools`)
+      .pipe(map((list) => list.map((dto) => this.mapTool(dto))));
   }
 
   getBestsellingCourses(limit = 8): Observable<Course[]> {
@@ -41,7 +122,12 @@ export class CourseService {
         .slice(0, limit);
       return of(bestsellers).pipe(delay(150));
     }
-    return this.getCourses({ pageSize: limit }).pipe(map((res) => res.items));
+    const params = new HttpParams().set('count', limit);
+    return this.http
+      .get<ApiCourseCardDto[]>(`${environment.apiUrl}/Courses/bestselling`, {
+        params,
+      })
+      .pipe(map((list) => list.map((dto) => this.mapCourse(dto))));
   }
 
   getRecentCourses(limit = 4): Observable<Course[]> {
@@ -54,9 +140,12 @@ export class CourseService {
         .slice(0, limit);
       return of(recent).pipe(delay(150));
     }
-    return this.getCourses({ sortBy: 'newest', pageSize: limit }).pipe(
-      map((res) => res.items)
-    );
+    const params = new HttpParams().set('count', limit);
+    return this.http
+      .get<ApiCourseCardDto[]>(`${environment.apiUrl}/Courses/recent`, {
+        params,
+      })
+      .pipe(map((list) => list.map((dto) => this.mapCourse(dto))));
   }
 
   getCourses(filter: CourseFilterParams = {}): Observable<PagedResult<Course>> {
@@ -66,31 +155,98 @@ export class CourseService {
 
     let params = new HttpParams();
     if (filter.search?.trim()) {
-      params = params.set('search', filter.search.trim());
+      params = params.set('Search', filter.search.trim());
     }
     if (filter.sortBy) {
-      params = params.set('sortBy', filter.sortBy);
+      params = params.set('SortBy', SORT_PARAM_MAP[filter.sortBy]);
     }
-    if (filter.pageNumber) {
-      params = params.set('pageNumber', filter.pageNumber);
-    }
-    if (filter.pageSize) {
-      params = params.set('pageSize', filter.pageSize);
-    }
-    filter.categoryIds?.forEach((id) => {
-      params = params.append('categoryIds', id);
+    params = params.set('Page', filter.pageNumber ?? 1);
+    params = params.set('PageSize', filter.pageSize ?? 24);
+
+    filter.categorySlugs?.forEach((slug) => {
+      params = params.append('Categories', slug);
     });
     filter.levels?.forEach((level) => {
-      params = params.append('levels', level);
+      params = params.append('Levels', level);
     });
-    filter.tools?.forEach((tool) => {
-      params = params.append('tools', tool);
+    filter.toolSlugs?.forEach((slug) => {
+      params = params.append('Tools', slug);
     });
 
-    return this.http.get<PagedResult<Course>>(
-      `${environment.apiUrl}/courses`,
-      { params }
-    );
+    return this.http
+      .get<ApiPagedResultDto<ApiCourseCardDto>>(
+        `${environment.apiUrl}/Courses`,
+        { params }
+      )
+      .pipe(
+        map((res) => ({
+          items: (res.items ?? []).map((dto) => this.mapCourse(dto)),
+          totalCount: res.totalCount,
+          pageNumber: res.page,
+          pageSize: res.pageSize,
+          totalPages: res.totalPages,
+        }))
+      );
+  }
+
+  private mapCategory(dto: ApiCategoryDto): Category {
+    const slug = dto.slug ?? `category-${dto.id}`;
+    return {
+      id: dto.id,
+      name: dto.name ?? 'Category',
+      slug,
+      icon: dto.iconName ?? 'book',
+      courseCount: dto.coursesCount,
+      theme: this.resolveTheme(slug, dto.id),
+    };
+  }
+
+  private mapTool(dto: ApiToolDto): Tool {
+    return {
+      id: dto.id,
+      name: dto.name ?? 'Tool',
+      slug: dto.slug ?? `tool-${dto.id}`,
+    };
+  }
+
+  private mapCourse(dto: ApiCourseCardDto): Course {
+    const categorySlug = dto.categorySlug ?? '';
+    return {
+      id: dto.id,
+      title: dto.title ?? 'Untitled Course',
+      categoryId: dto.categoryId,
+      categoryName: dto.categoryName ?? 'General',
+      categorySlug: categorySlug || undefined,
+      categoryTheme: this.resolveTheme(categorySlug, dto.categoryId),
+      level: dto.level,
+      tools: (dto.tools ?? []).map((t) => t.name ?? '').filter(Boolean),
+      price: dto.price,
+      thumbnailUrl: this.resolveImageUrl(dto.imageUrl),
+      rating: dto.rating,
+      studentsCount: dto.salesCount,
+      isBestseller: dto.salesCount > 1000,
+      createdAt: dto.createdAt,
+      instructorName: dto.instructorName ?? undefined,
+      shortDescription: dto.shortDescription ?? undefined,
+    };
+  }
+
+  private resolveTheme(slug: string, id: number): CategoryTheme {
+    const normalized = slug.trim().toLowerCase();
+    if (normalized in SLUG_THEME_MAP) {
+      return SLUG_THEME_MAP[normalized];
+    }
+    return THEME_PALETTE[Math.abs(id) % THEME_PALETTE.length];
+  }
+
+  private resolveImageUrl(imageUrl: string | null): string {
+    if (!imageUrl?.trim()) {
+      return FALLBACK_THUMBNAIL;
+    }
+    if (imageUrl.startsWith('/')) {
+      return `${environment.apiOrigin}${imageUrl}`;
+    }
+    return imageUrl;
   }
 
   private filterAndSortMockCourses(

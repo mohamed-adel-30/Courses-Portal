@@ -58,12 +58,12 @@ export const MOCK_CATEGORIES: Category[] = [
 ];
 
 export const MOCK_TOOLS: Tool[] = [
-  { id: 1, name: 'React', courseCount: 1345 },
-  { id: 2, name: 'Figma', courseCount: 1265 },
-  { id: 3, name: 'Node.js', courseCount: 984 },
-  { id: 4, name: 'Angular', courseCount: 842 },
-  { id: 5, name: '.NET', courseCount: 910 },
-  { id: 6, name: 'Python', courseCount: 1520 },
+  { id: 1, name: 'React', slug: 'react', courseCount: 1345 },
+  { id: 2, name: 'Figma', slug: 'figma', courseCount: 1265 },
+  { id: 3, name: 'Node.js', slug: 'nodejs', courseCount: 984 },
+  { id: 4, name: 'Angular', slug: 'angular', courseCount: 842 },
+  { id: 5, name: '.NET', slug: 'dotnet', courseCount: 910 },
+  { id: 6, name: 'Python', slug: 'python', courseCount: 1520 },
 ];
 
 export const MOCK_COURSES: Course[] = [

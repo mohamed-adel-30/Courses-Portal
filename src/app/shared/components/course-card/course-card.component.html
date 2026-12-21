@@ -24,7 +24,7 @@
         {{ course().categoryName }}
       </span>
       <span class="text-base font-semibold text-primary-500 shrink-0">
-        ${{ course().price }}
+        ${{ course().price | number : '1.0-2' }}
       </span>
     </div>
 

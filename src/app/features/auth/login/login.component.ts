@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService, extractApiErrorMessage } from '../../../core/services/auth.service';
 
 interface LoginFormModel {
   email: string;
@@ -68,10 +68,9 @@ export class LoginComponent {
           this.route.snapshot.queryParamMap.get('returnUrl') || '/';
         await this.router.navigateByUrl(returnUrl);
       } catch (err: unknown) {
-        const message =
-          (err as { error?: { message?: string } })?.error?.message ??
-          'Login failed. Please try again.';
-        this.serverError.set(message);
+        this.serverError.set(
+          extractApiErrorMessage(err, 'Login failed. Please try again.')
+        );
       }
       return undefined;
     });

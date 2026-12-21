@@ -11,7 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService, extractApiErrorMessage } from '../../../core/services/auth.service';
 
 interface SignupFormModel {
   firstName: string;
@@ -95,6 +95,7 @@ export class SignupComponent {
           email: userEmail,
           password,
           confirmPassword,
+          acceptTerms,
         } = this.signupModel();
 
         await firstValueFrom(
@@ -105,15 +106,15 @@ export class SignupComponent {
             email: userEmail,
             password,
             confirmPassword,
+            acceptTerms,
           })
         );
 
         await this.router.navigate(['/']);
       } catch (err: unknown) {
-        const message =
-          (err as { error?: { message?: string } })?.error?.message ??
-          'Registration failed. Please try again.';
-        this.serverError.set(message);
+        this.serverError.set(
+          extractApiErrorMessage(err, 'Registration failed. Please try again.')
+        );
       }
       return undefined;
     });

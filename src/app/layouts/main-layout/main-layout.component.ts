@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
+import { CourseService } from '../../core/services/course.service';
 import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 
 @Component({
@@ -13,6 +16,7 @@ import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-log
 })
 export class MainLayoutComponent {
   protected readonly authService = inject(AuthService);
+  private readonly courseService = inject(CourseService);
   private readonly router = inject(Router);
 
   protected readonly mobileMenuOpen = signal(false);
@@ -38,12 +42,17 @@ export class MainLayoutComponent {
 
   protected readonly currentYear = new Date().getFullYear();
 
-  protected readonly footerCategories = [
-    { label: 'Development', slug: 'development' },
-    { label: 'Business', slug: 'business' },
-    { label: 'Design', slug: 'design' },
-    { label: 'IT & Software', slug: 'it-software' },
-  ];
+  protected readonly footerCategories = toSignal(
+    this.courseService.getCategories().pipe(
+      map((categories) =>
+        categories.slice(0, 4).map((cat) => ({
+          label: cat.name,
+          slug: cat.slug,
+        }))
+      )
+    ),
+    { initialValue: [] }
+  );
 
   protected onSearchInput(event: Event): void {
     const target = event.target as HTMLInputElement;

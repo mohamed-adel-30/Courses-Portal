@@ -103,6 +103,7 @@ describe('SignupComponent (Signal Forms)', () => {
       email: 'mohamed@etutor.com',
       password: 'Password123!',
       confirmPassword: 'Password123!',
+      acceptTerms: true,
     });
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });

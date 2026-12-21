@@ -16,7 +16,8 @@ export interface Category {
 export interface Tool {
   id: number;
   name: string;
-  courseCount: number;
+  slug: string;
+  courseCount?: number;
 }
 
 export interface Course {
@@ -24,6 +25,7 @@ export interface Course {
   title: string;
   categoryId: number;
   categoryName: string;
+  categorySlug?: string;
   categoryTheme: CategoryTheme;
   level: CourseLevel;
   tools: string[];
@@ -33,13 +35,17 @@ export interface Course {
   studentsCount: number;
   isBestseller: boolean;
   createdAt: string;
+  instructorName?: string;
+  shortDescription?: string;
 }
 
 export interface CourseFilterParams {
   search?: string;
   categoryIds?: number[];
+  categorySlugs?: string[];
   levels?: CourseLevel[];
   tools?: string[];
+  toolSlugs?: string[];
   sortBy?: CourseSortOption;
   pageNumber?: number;
   pageSize?: number;

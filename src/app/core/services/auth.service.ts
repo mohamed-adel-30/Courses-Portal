@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, defer, delay, of, tap, throwError } from 'rxjs';
+import { Observable, defer, delay, map, of, tap, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  ApiAuthResponseDto,
   AuthResponse,
   AuthUser,
   LoginRequest,
@@ -13,6 +14,13 @@ import {
 
 interface StoredMockUser extends AuthUser {
   password: string;
+}
+
+interface ApiErrorBody {
+  message?: string;
+  detail?: string;
+  title?: string;
+  errors?: Record<string, string[]>;
 }
 
 const TOKEN_STORAGE_KEY = 'etutor_token';
@@ -27,6 +35,36 @@ const DEFAULT_DEMO_USER: StoredMockUser = {
   email: 'student@etutor.com',
   password: 'Password123!',
 };
+
+export function extractApiErrorMessage(err: unknown, fallback: string): string {
+  const errorBody = (err as { error?: ApiErrorBody | string })?.error;
+
+  if (typeof errorBody === 'string' && errorBody.trim().length > 0) {
+    return errorBody;
+  }
+
+  if (errorBody && typeof errorBody === 'object') {
+    if (errorBody.errors && typeof errorBody.errors === 'object') {
+      const firstFieldErrors = Object.values(errorBody.errors).find(
+        (list) => Array.isArray(list) && list.length > 0
+      );
+      if (firstFieldErrors?.[0]) {
+        return firstFieldErrors[0];
+      }
+    }
+    if (errorBody.detail?.trim()) {
+      return errorBody.detail;
+    }
+    if (errorBody.message?.trim()) {
+      return errorBody.message;
+    }
+    if (errorBody.title?.trim()) {
+      return errorBody.title;
+    }
+  }
+
+  return fallback;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -75,8 +113,11 @@ export class AuthService {
     }
 
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/auth/login`, payload)
-      .pipe(tap((res) => this.persistSession(res)));
+      .post<ApiAuthResponseDto>(`${environment.apiUrl}/Auth/login`, payload)
+      .pipe(
+        map((dto) => this.mapAuthResponse(dto)),
+        tap((res) => this.persistSession(res))
+      );
   }
 
   register(payload: RegisterRequest): Observable<AuthResponse> {
@@ -123,8 +164,11 @@ export class AuthService {
     }
 
     return this.http
-      .post<AuthResponse>(`${environment.apiUrl}/auth/register`, payload)
-      .pipe(tap((res) => this.persistSession(res)));
+      .post<ApiAuthResponseDto>(`${environment.apiUrl}/Auth/register`, payload)
+      .pipe(
+        map((dto) => this.mapAuthResponse(dto)),
+        tap((res) => this.persistSession(res))
+      );
   }
 
   logout(): void {
@@ -134,6 +178,20 @@ export class AuthService {
     }
     this.userSignal.set(null);
     void this.router.navigate(['/']);
+  }
+
+  private mapAuthResponse(dto: ApiAuthResponseDto): AuthResponse {
+    return {
+      token: dto.token,
+      expiresAt: dto.expiration,
+      user: {
+        id: dto.userId,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        username: dto.userName,
+        email: dto.email,
+      },
+    };
   }
 
   private persistSession(response: AuthResponse): void {
